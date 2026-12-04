@@ -1,0 +1,101 @@
+{
+  "PK": "PROFILE",
+  "personal": {
+    "PK": "PROFILE",
+    "SK": "PERSONAL",
+    "full_name": "YOUR FULL NAME (e.g., Alex Morgan)",
+    "title": "Cloud & Python Developer",
+    "email": "your.email@example.com",
+    "phone": "+1-555-019-2834",
+    "location": "City, State / Country",
+    "linkedin": "https://www.linkedin.com/in/your-profile",
+    "github": "https://github.com/your-username",
+    "summary": "Entry-level Cloud Engineer and Python Developer with hands-on experience building serverless REST APIs using AWS Lambda, API Gateway, DynamoDB, and CloudFormation."
+  },
+  "experience": {
+    "PK": "PROFILE",
+    "SK": "EXPERIENCE",
+    "items": [
+      {
+        "role": "Cloud Engineering Intern",
+        "company": "Sample Tech Solutions",
+        "location": "Remote",
+        "start_date": "2025-06",
+        "end_date": "2025-08",
+        "highlights": [
+          "Built serverless REST APIs using AWS Lambda (Python) and Amazon API Gateway.",
+          "Designed single-table NoSQL schemas in Amazon DynamoDB using PK/SK keys.",
+          "Automated cloud resource provisioning with AWS CloudFormation YAML templates."
+        ]
+      },
+      {
+        "role": "Software Development Intern",
+        "company": "Campus Innovation Lab",
+        "location": "University Campus",
+        "start_date": "2024-12",
+        "end_date": "2025-04",
+        "highlights": [
+          "Developed Python automation scripts and unit tests using pytest and unittest.",
+          "Collaborated on RESTful JSON backend services and API documentation."
+        ]
+      }
+    ]
+  },
+  "education": {
+    "PK": "PROFILE",
+    "SK": "EDUCATION",
+    "items": [
+      {
+        "degree": "Bachelor of Science in Computer Science",
+        "institution": "Your University Name",
+        "location": "City, Country",
+        "graduation_year": "2026",
+        "gpa": "3.8 / 4.0",
+        "relevant_coursework": [
+          "Cloud Computing",
+          "Database Management Systems",
+          "Distributed Systems",
+          "Software Engineering"
+        ]
+      }
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Cloud Practitioner (Sample)",
+        "issuer": "Amazon Web Services",
+        "year": "2025"
+      },
+      {
+        "name": "Python Programming Certificate (Sample)",
+        "issuer": "Your Institution / Platform",
+        "year": "2024"
+      }
+    ]
+  },
+  "skills": {
+    "PK": "PROFILE",
+    "SK": "SKILLS",
+    "programming_languages": [
+      "Python",
+      "SQL",
+      "YAML",
+      "JSON"
+    ],
+    "aws_services": [
+      "AWS Lambda",
+      "Amazon API Gateway",
+      "Amazon DynamoDB",
+      "AWS CloudFormation",
+      "Amazon S3",
+      "AWS IAM",
+      "Amazon CloudWatch"
+    ],
+    "tools_and_frameworks": [
+      "boto3",
+      "pytest",
+      "Postman",
+      "Git",
+      "GitHub"
+    ]
+  }
+}

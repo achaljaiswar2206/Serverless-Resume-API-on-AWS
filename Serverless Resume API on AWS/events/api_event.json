@@ -1,0 +1,22 @@
+{
+  "resource": "/resume/personal",
+  "path": "/resume/personal",
+  "httpMethod": "GET",
+  "headers": {
+    "Accept": "application/json",
+    "x-api-key": "sample-local-test-key"
+  },
+  "queryStringParameters": null,
+  "pathParameters": null,
+  "requestContext": {
+    "resourcePath": "/resume/personal",
+    "httpMethod": "GET",
+    "stage": "prod",
+    "requestId": "c6af9ac6-7b61-11e6-9a41-93e8deadbeef",
+    "identity": {
+      "sourceIp": "127.0.0.1"
+    }
+  },
+  "body": null,
+  "isBase64Encoded": false
+}

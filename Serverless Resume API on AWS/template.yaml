@@ -1,0 +1,198 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Serverless Resume REST API on AWS using Amazon API Gateway (REST API with API Key
+  and Usage Plan), AWS Lambda (Python 3.12), and Amazon DynamoDB (Single-Table Design).
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: API Gateway deployment stage name.
+  TableName:
+    Type: String
+    Default: ServerlessResumeTable
+    Description: Amazon DynamoDB table name for storing resume sections.
+  CorsAllowOrigin:
+    Type: String
+    Default: '*'
+    Description: Allowed CORS origin header value.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 256
+    Architectures:
+      - x86_64
+
+Resources:
+  ResumeTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  ResumeApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-rest-api'
+      StageName: !Ref StageName
+      EndpointConfiguration:
+        Type: REGIONAL
+      Auth:
+        ApiKeyRequired: true
+        UsagePlan:
+          CreateUsagePlan: PER_API
+          UsagePlanName: !Sub '${AWS::StackName}-usage-plan'
+          Description: Usage plan with rate throttling and monthly quota for Resume API
+          Quota:
+            Limit: 10000
+            Period: MONTH
+          Throttle:
+            RateLimit: 5
+            BurstLimit: 10
+      Cors:
+        AllowMethods: "'GET,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+        AllowOrigin: !Sub "'${CorsAllowOrigin}'"
+
+  ResumeFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-resume-handler'
+      RetentionInDays: 30
+
+  ResumeFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${AWS::StackName}-lambda-exec-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CloudWatchLogsWritePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub '${ResumeFunctionLogGroup.Arn}:*'
+        - PolicyName: DynamoDBResumeReadOnlyPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                Resource: !GetAtt ResumeTable.Arn
+
+  ResumeFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ResumeFunctionLogGroup
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-resume-handler'
+      Description: Handles GET requests for Serverless Resume REST API endpoints.
+      CodeUri: .
+      Handler: src.app.lambda_handler
+      Role: !GetAtt ResumeFunctionRole.Arn
+      Environment:
+        Variables:
+          RESUME_TABLE_NAME: !Ref ResumeTable
+          LOG_LEVEL: INFO
+          CORS_ALLOW_ORIGIN: !Ref CorsAllowOrigin
+      Events:
+        GetFullResume:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ResumeApi
+            Path: /resume
+            Method: get
+            Auth:
+              ApiKeyRequired: true
+        GetPersonal:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ResumeApi
+            Path: /resume/personal
+            Method: get
+            Auth:
+              ApiKeyRequired: true
+        GetExperience:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ResumeApi
+            Path: /resume/experience
+            Method: get
+            Auth:
+              ApiKeyRequired: true
+        GetEducation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ResumeApi
+            Path: /resume/education
+            Method: get
+            Auth:
+              ApiKeyRequired: true
+        GetSkills:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ResumeApi
+            Path: /resume/skills
+            Method: get
+            Auth:
+              ApiKeyRequired: true
+        GetProjects:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ResumeApi
+            Path: /resume/projects
+            Method: get
+            Auth:
+              ApiKeyRequired: true
+        GetCertifications:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ResumeApi
+            Path: /resume/certifications
+            Method: get
+            Auth:
+              ApiKeyRequired: true
+
+Outputs:
+  ApiEndpoint:
+    Description: Base URL of the deployed Serverless Resume REST API
+    Value: !Sub 'https://${ResumeApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/resume'
+  RestApiId:
+    Description: API Gateway REST API ID
+    Value: !Ref ResumeApi
+  DynamoDBTableName:
+    Description: Amazon DynamoDB table name
+    Value: !Ref ResumeTable
+  LambdaFunctionName:
+    Description: AWS Lambda function name
+    Value: !Ref ResumeFunction
+  LambdaExecutionRoleArn:
+    Description: Least-privilege IAM execution role ARN for Lambda
+    Value: !GetAtt ResumeFunctionRole.Arn

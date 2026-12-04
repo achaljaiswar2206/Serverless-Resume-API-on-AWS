@@ -1,0 +1,11 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "serverless-resume-api"
+resolve_s3 = true
+s3_prefix = "serverless-resume-api"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "StageName=\"prod\" TableName=\"ServerlessResumeTable\""
+image_repositories = []

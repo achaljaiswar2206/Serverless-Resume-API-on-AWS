@@ -1,0 +1,126 @@
+{
+  "personal": {
+    "full_name": "Alex Morgan (Sample Profile)",
+    "title": "Senior Cloud & Serverless Backend Engineer",
+    "email": "alex.morgan.sample@example.com",
+    "phone": "+1-555-0199",
+    "location": "Seattle, WA, USA (Sample)",
+    "summary": "Results-driven Cloud Engineer with 6+ years of experience designing, building, and operating highly available serverless applications on AWS using Python, DynamoDB, API Gateway, and Infrastructure as Code.",
+    "links": {
+      "github": "https://github.com/sample-alex-morgan",
+      "linkedin": "https://www.linkedin.com/in/sample-alex-morgan",
+      "portfolio": "https://sample-alex-morgan.example.com"
+    }
+  },
+  "experience": [
+    {
+      "company": "CloudScale Solutions (Sample Corp)",
+      "role": "Senior AWS Serverless Engineer",
+      "location": "Seattle, WA",
+      "start_date": "2023-03",
+      "end_date": "Present",
+      "highlights": [
+        "Architected event-driven microservices with AWS Lambda, API Gateway, and DynamoDB handling 10M+ monthly requests.",
+        "Reduced API p99 latency by 42% by implementing single-table DynamoDB access patterns and Lambda power tuning.",
+        "Standardized CI/CD and Infrastructure as Code using AWS SAM and CloudFormation with least-privilege IAM roles."
+      ]
+    },
+    {
+      "company": "DataStream Analytics (Sample Inc)",
+      "role": "Cloud Backend Developer",
+      "location": "Austin, TX",
+      "start_date": "2020-06",
+      "end_date": "2023-02",
+      "highlights": [
+        "Developed Python REST APIs backed by Amazon DynamoDB and S3 with automated Pytest and Moto test suites.",
+        "Implemented API Gateway usage plans, throttling, and API key rotation workflows for external partner integrations.",
+        "Built observability dashboards and structured JSON logging pipelines in Amazon CloudWatch."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "State University of Technology (Sample)",
+      "degree": "Bachelor of Science",
+      "field": "Computer Science",
+      "graduation_year": 2020,
+      "location": "Austin, TX",
+      "honors": "Magna Cum Laude"
+    }
+  ],
+  "skills": {
+    "skills": [
+      "Python",
+      "AWS Lambda",
+      "Amazon API Gateway",
+      "Amazon DynamoDB",
+      "AWS SAM",
+      "CloudFormation",
+      "Boto3",
+      "SQL",
+      "Git",
+      "Pytest",
+      "REST APIs",
+      "IAM"
+    ],
+    "categories": {
+      "cloud_aws": [
+        "AWS Lambda",
+        "Amazon API Gateway",
+        "Amazon DynamoDB",
+        "AWS SAM",
+        "AWS CloudFormation",
+        "AWS IAM",
+        "Amazon CloudWatch"
+      ],
+      "languages_frameworks": [
+        "Python 3.12",
+        "Boto3",
+        "SQL",
+        "Bash / PowerShell"
+      ],
+      "testing_devops": [
+        "Pytest",
+        "Moto",
+        "Git & GitHub",
+        "CI/CD Pipelines",
+        "Postman / curl"
+      ]
+    }
+  },
+  "projects": [
+    {
+      "name": "Serverless Resume REST API",
+      "description": "Production-style serverless REST API built with AWS Lambda, API Gateway REST API, DynamoDB single-table design, and AWS SAM.",
+      "technologies": ["Python 3.12", "AWS Lambda", "API Gateway", "DynamoDB", "AWS SAM", "Pytest"],
+      "repository_url": "https://github.com/sample-alex-morgan/serverless-resume-api",
+      "highlights": [
+        "Implemented API key authentication, usage plans, and request throttling.",
+        "Achieved full unit test coverage using Pytest and mocked DynamoDB tables."
+      ]
+    },
+    {
+      "name": "Automated Cloud Cost Reporter",
+      "description": "Scheduled AWS Lambda pipeline that aggregates daily cost metrics and posts summary reports.",
+      "technologies": ["Python", "AWS Lambda", "EventBridge", "SNS", "CloudFormation"],
+      "repository_url": "https://github.com/sample-alex-morgan/cloud-cost-reporter",
+      "highlights": [
+        "Automated weekly anomaly alerts across multi-account AWS environments."
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Solutions Architect - Associate (Sample)",
+      "issuer": "Amazon Web Services",
+      "issue_date": "2024-05",
+      "credential_id": "SAMPLE-SAA-001"
+    },
+    {
+      "name": "AWS Certified Developer - Associate (Sample)",
+      "issuer": "Amazon Web Services",
+      "issue_date": "2023-08",
+      "credential_id": "SAMPLE-DVA-002"
+    }
+  ]
+}

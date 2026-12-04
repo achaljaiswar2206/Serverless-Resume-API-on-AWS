@@ -1,0 +1,290 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Serverless Resume API on AWS - Provisions DynamoDB table (ResumeData),
+  IAM Execution Role, Python 3.12 Lambda Function, and API Gateway REST API
+  with API Key authentication, Usage Plan, and prod stage.
+
+Parameters:
+  LambdaCodeBucket:
+    Type: String
+    Description: Name of the existing S3 bucket where you uploaded the Lambda ZIP package.
+
+  LambdaCodeKey:
+    Type: String
+    Default: resume_handler.zip
+    Description: S3 object key (file name) of the Lambda deployment ZIP package.
+
+  TableName:
+    Type: String
+    Default: ResumeData
+    Description: Name of the Amazon DynamoDB table storing resume data.
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # 1. Amazon DynamoDB Table
+  # ---------------------------------------------------------------------------
+  ResumeTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+
+  # ---------------------------------------------------------------------------
+  # 2. IAM Role for AWS Lambda
+  # ---------------------------------------------------------------------------
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${AWS::StackName}-lambda-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: DynamoDBResumeReadPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                Resource: !GetAtt ResumeTable.Arn
+
+  # ---------------------------------------------------------------------------
+  # 3. AWS Lambda Function
+  # ---------------------------------------------------------------------------
+  ResumeLambdaFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-resume-handler"
+      Runtime: python3.12
+      Handler: resume_handler.lambda_handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 10
+      MemorySize: 128
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ResumeTable
+      Code:
+        S3Bucket: !Ref LambdaCodeBucket
+        S3Key: !Ref LambdaCodeKey
+
+  # Allow API Gateway to invoke the Lambda function
+  LambdaApiGatewayPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ResumeLambdaFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ResumeApi}/*/*/*"
+
+  # ---------------------------------------------------------------------------
+  # 4. Amazon API Gateway REST API & Resources
+  # ---------------------------------------------------------------------------
+  ResumeApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub "${AWS::StackName}-api"
+      Description: Serverless Resume REST API
+      ApiKeySourceType: HEADER
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  ResumeResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ParentId: !GetAtt ResumeApi.RootResourceId
+      PathPart: resume
+
+  PersonalResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ParentId: !Ref ResumeResource
+      PathPart: personal
+
+  ExperienceResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ParentId: !Ref ResumeResource
+      PathPart: experience
+
+  EducationResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ParentId: !Ref ResumeResource
+      PathPart: education
+
+  SkillsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ParentId: !Ref ResumeResource
+      PathPart: skills
+
+  # ---------------------------------------------------------------------------
+  # 5. API Gateway GET Methods & Lambda Proxy Integrations
+  # ---------------------------------------------------------------------------
+  GetResumeMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ResourceId: !Ref ResumeResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ResumeLambdaFunction.Arn}/invocations"
+
+  GetPersonalMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ResourceId: !Ref PersonalResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ResumeLambdaFunction.Arn}/invocations"
+
+  GetExperienceMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ResourceId: !Ref ExperienceResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ResumeLambdaFunction.Arn}/invocations"
+
+  GetEducationMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ResourceId: !Ref EducationResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ResumeLambdaFunction.Arn}/invocations"
+
+  GetSkillsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref ResumeApi
+      ResourceId: !Ref SkillsResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ResumeLambdaFunction.Arn}/invocations"
+
+  # ---------------------------------------------------------------------------
+  # 6. API Deployment & Stage (prod)
+  # ---------------------------------------------------------------------------
+  ResumeApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - GetResumeMethod
+      - GetPersonalMethod
+      - GetExperienceMethod
+      - GetEducationMethod
+      - GetSkillsMethod
+    Properties:
+      RestApiId: !Ref ResumeApi
+      Description: Initial deployment for prod stage
+
+  ResumeApiStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      StageName: prod
+      RestApiId: !Ref ResumeApi
+      DeploymentId: !Ref ResumeApiDeployment
+      Description: Production stage for Serverless Resume API
+
+  # ---------------------------------------------------------------------------
+  # 7. API Key, Usage Plan & Association
+  # ---------------------------------------------------------------------------
+  ResumeApiKey:
+    Type: AWS::ApiGateway::ApiKey
+    Properties:
+      Name: !Sub "${AWS::StackName}-api-key"
+      Description: API Key for accessing the Serverless Resume API
+      Enabled: true
+      StageKeys:
+        - RestApiId: !Ref ResumeApi
+          StageName: !Ref ResumeApiStage
+
+  ResumeUsagePlan:
+    Type: AWS::ApiGateway::UsagePlan
+    Properties:
+      UsagePlanName: !Sub "${AWS::StackName}-usage-plan"
+      Description: Throttling and monthly quota for Serverless Resume API
+      ApiStages:
+        - ApiId: !Ref ResumeApi
+          Stage: !Ref ResumeApiStage
+      Throttle:
+        BurstLimit: 10
+        RateLimit: 5
+      Quota:
+        Limit: 1000
+        Period: MONTH
+
+  ResumeUsagePlanKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref ResumeApiKey
+      KeyType: API_KEY
+      UsagePlanId: !Ref ResumeUsagePlan
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL for the deployed prod stage
+    Value: !Sub "https://${ResumeApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+
+  ResumeEndpoint:
+    Description: Full resume endpoint URL
+    Value: !Sub "https://${ResumeApi}.execute-api.${AWS::Region}.amazonaws.com/prod/resume"
+
+  ApiKeyId:
+    Description: ID of the API Key (look up the key value in API Gateway -> API Keys)
+    Value: !Ref ResumeApiKey
+
+  DynamoDBTableName:
+    Description: Name of the DynamoDB table
+    Value: !Ref ResumeTable
+
+  LambdaFunctionName:
+    Description: Name of the Lambda function
+    Value: !Ref ResumeLambdaFunction
